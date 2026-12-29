@@ -7,6 +7,7 @@ import { Sidebar } from "./Sidebar";
 import { useAuth } from "@/features/auth/AuthContext";
 import { useRouteTitle } from "@/hooks/useDocumentTitle";
 import type { NavigationItem } from "@/types";
+import { appConfig } from "@/config/app";
 
 const navigationItems: NavigationItem[] = [...navigationSections, supportNavigation]
     .flatMap((section) => section.items)
@@ -57,7 +58,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
                         <Menu size={18} />
                     </button>
                     <div className="min-w-0 flex-1">
-                        <p className="text-xs font-medium text-slate-500">M-Kajy Hub</p>
+                        <p className="text-xs font-medium text-slate-500">{appConfig.name}</p>
                         <h1 className="truncate text-lg font-semibold text-slate-950 sm:text-xl">{currentPage}</h1>
                     </div>
                 </header>

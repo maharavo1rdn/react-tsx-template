@@ -90,7 +90,7 @@ class AuthService {
     if (response.data.code === 403) {
       throw new ApiError(
         403,
-        "Votre compte est authentifié mais vous n'êtes pas autorisé à accéder à mKajyHub."
+        "Votre compte est authentifié mais vous n'êtes pas autorisé à accéder à votre espace de travail."
       );
     }
 
