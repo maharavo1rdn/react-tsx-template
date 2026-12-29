@@ -5,7 +5,8 @@ export interface NavigationItem {
   label: string;
   path?: string;
   icon?: LucideIcon;
-  badge?: string;
+  permissionId?: string;
+  badge?: string | number | undefined;
   disabled?: boolean;
   children?: NavigationItem[];
 }

@@ -1,9 +1,17 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
-import { Bell, Menu, Search } from "lucide-react";
-import { navigationSections } from "../../config/navigation";
-import { cn } from "../../lib/utils";
+import { Menu } from "lucide-react";
+import { navigationSections, supportNavigation } from "@/config/navigation";
+import { cn } from "@/lib/utils";
 import { Sidebar } from "./Sidebar";
+import { useAuth } from "@/features/auth/AuthContext";
+import { useRouteTitle } from "@/hooks/useDocumentTitle";
+import type { NavigationItem } from "@/types";
+
+const navigationItems: NavigationItem[] = [...navigationSections, supportNavigation]
+    .flatMap((section) => section.items)
+    .flatMap((item) => [item, ...(item.children ?? [])])
+    .filter((item) => Boolean(item.path));
 
 export const AppLayout = ({ children }: { children: ReactNode }) => {
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -11,11 +19,19 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
     const location = useLocation();
 
     const currentPage = useMemo(() => {
-        const items = navigationSections.flatMap((section) => section.items);
-        const nestedItems = items.flatMap((item) => [item, ...(item.children ?? [])]);
-        return nestedItems.find((item) => item.path === location.pathname)?.label ?? "Espace de travail";
+        const exact = navigationItems.find((item) => item.path === location.pathname);
+        if (exact) return exact.label;
+
+        const parent = navigationItems
+            .filter((item) => item.path && location.pathname.startsWith(`${item.path}/`))
+            .sort((a, b) => (b.path?.length ?? 0) - (a.path?.length ?? 0))[0];
+
+        return parent?.label ?? "Espace de travail";
     }, [location.pathname]);
 
+    useRouteTitle(currentPage);
+
+    const { user } = useAuth();
     return (
         <div className="min-h-dvh bg-background text-slate-700">
             <Sidebar
@@ -23,6 +39,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
                 mobileOpen={mobileSidebarOpen}
                 onCloseMobile={() => setMobileSidebarOpen(false)}
                 onToggleCollapsed={() => setSidebarCollapsed((current) => !current)}
+                username={user?.username}
             />
 
             <div
@@ -31,28 +48,18 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
                     sidebarCollapsed && "lg:pl-16"
                 )}
             >
-                <header className="sticky top-0 z-30 flex h-16 items-center gap-3 bg-background/90 px-4 backdrop-blur sm:px-6 lg:px-8">
+                <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200/70 bg-background/90 px-4 backdrop-blur sm:px-6 lg:px-8">
                     <button
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 lg:hidden"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-surface text-slate-600 shadow-sm transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 lg:hidden"
                         onClick={() => setMobileSidebarOpen(true)}
                         aria-label="Ouvrir la navigation"
                     >
                         <Menu size={18} />
                     </button>
                     <div className="min-w-0 flex-1">
-                        <p className="text-xs font-medium text-slate-500">Mkajy Hub</p>
+                        <p className="text-xs font-medium text-slate-500">M-Kajy Hub</p>
                         <h1 className="truncate text-lg font-semibold text-slate-950 sm:text-xl">{currentPage}</h1>
                     </div>
-                    <div className="hidden h-9 w-full max-w-xs items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-400 shadow-sm md:flex">
-                        <Search size={16} />
-                        <span>Quick search</span>
-                    </div>
-                    <button
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
-                        aria-label="Notifications"
-                    >
-                        <Bell size={17} />
-                    </button>
                 </header>
 
                 <main className="px-4 pb-8 sm:px-6 lg:px-8">
@@ -61,6 +68,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
                     </div>
                 </main>
             </div>
+
         </div>
     );
 };

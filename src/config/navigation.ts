@@ -7,7 +7,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
-import type { NavigationSection } from "../types";
+import type { NavigationItem, NavigationSection } from "@/types";
 
 export const navigationSections: NavigationSection[] = [
   {
@@ -73,3 +73,26 @@ export const supportNavigation: NavigationSection = {
     },
   ],
 };
+
+export function findActiveNavigationPath(
+  pathname: string,
+  sections: NavigationSection[] = [...navigationSections, supportNavigation],
+): string | undefined {
+  const entries: Array<{ id: string; path: string }> = [];
+  const collect = (items: NavigationItem[]): void => {
+    for (const item of items) {
+      if (item.path) entries.push({ id: item.id, path: item.path });
+      if (item.children?.length) collect(item.children);
+    }
+  };
+  sections.forEach((section) => collect(section.items));
+
+  let best: { id: string; path: string } | undefined;
+  for (const entry of entries) {
+    const matched = pathname === entry.path || pathname.startsWith(`${entry.path}/`);
+    if (matched && (best === undefined || entry.path.length > best.path.length)) {
+      best = entry;
+    }
+  }
+  return best?.path;
+}

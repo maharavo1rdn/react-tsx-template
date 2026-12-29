@@ -1,18 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LockKeyhole, Mail } from "lucide-react";
-import { BrandMark } from "../../components/layout/BrandMark";
-import { Button } from "../../components/ui/Button";
-import { Checkbox } from "../../components/ui/Checkbox";
-import { Input } from "../../components/ui/Input";
+import { LockKeyhole } from "lucide-react";
+import { BrandMark } from "@/components/layout/BrandMark";
+import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { Input } from "@/components/ui/Input";
 
 export default function Login() {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    document.title = "Connexion - Mkajy Hub";
-  }, []);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -34,11 +30,10 @@ export default function Login() {
 
           <div className="flex flex-1 flex-col justify-center pr-8">
             <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-              Mkajy Hub
+              Your App
             </h1>
             <p className="mt-4 text-[15px] leading-relaxed text-slate-500">
-              Plateforme centralisée pour l'instruction des dossiers KYC,
-              l'analyse des risques et la supervision des opérations.
+              Plateforme personalisée pour vos besoins.
             </p>
           </div>
 
@@ -67,7 +62,7 @@ export default function Login() {
             <Input
               label="Email"
               type="email"
-              placeholder="agent@mkajy.mg"
+              placeholder="agent@gmail.mg"
               autoComplete="email"
               required
             />
@@ -98,17 +93,6 @@ export default function Login() {
               >
                 <LockKeyhole size={18} className="mr-2" />
                 Se connecter
-              </Button>
-
-              <Button
-                type="button"
-                variant="secondary"
-                size="lg"
-                className="w-full"
-                onClick={() => navigate("/dashboard")}
-              >
-                <Mail size={18} className="mr-2" />
-                Mode démo
               </Button>
             </div>
           </form>

@@ -1,11 +1,11 @@
-import { Check } from "lucide-react";
+﻿import { Check } from "lucide-react";
 import { forwardRef, type InputHTMLAttributes, useId } from "react";
-import { cn } from "../../lib/utils";
-import type { FieldState } from "../../types";
+import { cn } from "@/lib/utils";
+import type { FieldState } from "@/types";
 
 interface CheckboxProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "type">,
-    FieldState {}
+  FieldState { }
 
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   ({ label, helperText, error, className, id, ...props }, ref) => {
@@ -22,7 +22,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             ref={ref}
             type="checkbox"
             className={cn(
-              "peer h-5 w-5 appearance-none rounded-md border border-slate-300 bg-white transition",
+              "peer h-5 w-5 appearance-none rounded-md border border-slate-300 bg-surface transition",
               "checked:border-primary checked:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/25",
               "disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60",
               error && "border-rose-400",

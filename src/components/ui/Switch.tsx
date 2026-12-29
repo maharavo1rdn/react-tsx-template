@@ -1,10 +1,10 @@
-import { forwardRef, type InputHTMLAttributes, useId } from "react";
-import { cn } from "../../lib/utils";
-import type { FieldState } from "../../types";
+﻿import { forwardRef, type InputHTMLAttributes, useId } from "react";
+import { cn } from "@/lib/utils";
+import type { FieldState } from "@/types";
 
 interface SwitchProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "type">,
-    FieldState {}
+  FieldState { }
 
 export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
   ({ label, helperText, error, className, id, ...props }, ref) => {
@@ -14,7 +14,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
     const hasDescription = Boolean(error ?? helperText);
 
     return (
-      <div className="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-white p-4">
+      <div className="flex items-start justify-between gap-4 rounded-lg border border-slate-200 bg-surface p-4">
         <div className="min-w-0">
           <label
             htmlFor={switchId}

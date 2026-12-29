@@ -1,11 +1,11 @@
-import { ChevronDown } from "lucide-react";
+﻿import { ChevronDown } from "lucide-react";
 import { forwardRef, type SelectHTMLAttributes, useId } from "react";
-import { cn } from "../../lib/utils";
-import type { FieldState, SelectOption } from "../../types";
+import { cn } from "@/lib/utils";
+import type { FieldState, SelectOption } from "@/types";
 
 interface SelectProps
   extends SelectHTMLAttributes<HTMLSelectElement>,
-    FieldState {
+  FieldState {
   options: SelectOption[];
   placeholder?: string;
 }
@@ -33,7 +33,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             id={selectId}
             ref={ref}
             className={cn(
-              "h-11 w-full appearance-none rounded-lg border bg-white px-3 pr-9 text-base text-slate-900 outline-none transition-all",
+              "h-11 w-full appearance-none rounded-lg border bg-surface px-3 pr-9 text-base text-slate-900 outline-none transition-all",
               "focus:border-primary focus:ring-2 focus:ring-primary/15",
               "disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400",
               error

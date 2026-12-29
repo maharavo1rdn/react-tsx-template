@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ChevronRight, Circle } from "lucide-react";
-import { cn } from "../../lib/utils";
-import type { NavigationItem } from "../../types";
+import { cn } from "@/lib/utils";
+import { findActiveNavigationPath } from "@/config/navigation";
+import type { NavigationItem } from "@/types";
 
 interface SidebarItemProps {
   item: NavigationItem;
@@ -17,8 +18,8 @@ const findFirstPath = (item: NavigationItem): string | undefined => {
 };
 
 const isItemActive = (item: NavigationItem, pathname: string): boolean => {
-  if (item.path && pathname === item.path) {
-    return true;
+  if (item.path) {
+    return findActiveNavigationPath(pathname) === item.path;
   }
   return item.children?.some((child) => isItemActive(child, pathname)) ?? false;
 };
@@ -60,18 +61,24 @@ export const SidebarItem = ({
     <div className="min-w-0">
       <button
         onClick={handleClick}
-        title={collapsed ? item.label : undefined}
+        title={
+          collapsed
+            ? item.badge
+              ? `${item.label} (${item.badge} nouvelles)`
+              : item.label
+            : undefined
+        }
         aria-current={!hasChildren && active ? "page" : undefined}
         aria-expanded={hasChildren && !collapsed ? expanded : undefined}
         disabled={item.disabled}
         className={cn(
-          "group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/20",
+          "group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/25",
           collapsed ? "h-11 justify-center px-0" : "h-10 justify-start",
           active
-            ? "bg-white text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-slate-950/5 font-semibold"
+            ? "bg-surface text-slate-900 ring-1 ring-slate-200/80 font-semibold"
             : "text-slate-600 hover:bg-slate-200/50 hover:text-slate-900",
           item.disabled &&
-            "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-slate-600"
+          "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-slate-600"
         )}
       >
         <Icon
@@ -81,13 +88,21 @@ export const SidebarItem = ({
             active ? "text-slate-900" : "text-slate-500 group-hover:text-slate-700"
           )}
         />
+        {collapsed && item.badge !== undefined && (
+          <span
+            aria-label={`${item.badge} nouvelles`}
+            className="absolute right-0.5 top-0.5 min-w-4 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-4 text-white"
+          >
+            {item.badge}
+          </span>
+        )}
         {!collapsed && (
           <>
             <span className="min-w-0 flex-1 truncate text-left text-[0.9375rem] font-medium text-slate-700 group-hover:text-slate-950">
               {item.label}
             </span>
             {item.badge && (
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="rounded-full bg-red-100 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-red-700">
                 {item.badge}
               </span>
             )}

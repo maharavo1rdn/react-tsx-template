@@ -1,5 +1,5 @@
-import { type ButtonHTMLAttributes, forwardRef } from "react";
-import { cn } from "../../lib/utils";
+﻿import { type ButtonHTMLAttributes, forwardRef } from "react";
+import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -23,12 +23,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const variants = {
       primary:
-        "border-transparent bg-primary text-white shadow-sm hover:bg-primary-hover",
+        "border-transparent bg-primary text-on-primary shadow-sm hover:bg-primary-hover",
       secondary:
-        "border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50",
-      outline: "border-slate-200 bg-transparent text-slate-700 hover:bg-white",
+        "border-slate-200 bg-surface text-slate-700 shadow-sm hover:bg-slate-50",
+      outline: "border-slate-200 bg-transparent text-slate-700 hover:bg-surface",
       ghost:
-        "border-transparent bg-transparent text-slate-600 hover:bg-white hover:text-slate-950",
+        "border-transparent bg-transparent text-slate-600 hover:bg-surface hover:text-slate-950",
       danger:
         "border-transparent bg-rose-600 text-white shadow-sm hover:bg-rose-700",
     };

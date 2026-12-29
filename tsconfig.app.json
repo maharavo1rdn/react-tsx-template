@@ -13,7 +13,8 @@
       "@features/*": ["./src/features/*"],
       "@routes/*": ["./src/routes/*"],
       "@services/*": ["./src/services/*"],
-      "@types/*": ["./src/types/*"]
+      "@types/*": ["./src/types/*"],
+      "@context/*": ["./src/context/*"],
     },
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
