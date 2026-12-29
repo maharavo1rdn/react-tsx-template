@@ -183,7 +183,6 @@ export const CREDIT_STATUS_TONES = {
   "Demande de prêt annulée": "red",
 } as const satisfies Record<string, keyof typeof tones>;
 export function creditStatusTone(status: string): keyof typeof tones {
-  console.log("statut -> ", status);
   return CREDIT_STATUS_TONES[
     status as keyof typeof CREDIT_STATUS_TONES
   ] ?? "slate";

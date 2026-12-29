@@ -68,7 +68,6 @@ class AuthService {
     return response.data.data as LoginResponse;
   }
   async login(credentials: LoginCredentials): Promise<LoginOtpResponse> {
-    console.log("LoginService.login called with credentials:", credentials);
     const response = await api.post<ApiResponse<LoginOtpResponse>>(
       `/auth/login`,
       credentials

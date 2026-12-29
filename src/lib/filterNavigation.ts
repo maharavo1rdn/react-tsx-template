@@ -20,9 +20,7 @@ function filterItem(
     allowedActions: Set<string>
 ): NavigationItem | null {
     if (item.children) {
-        console.log("item ", item.id);
         if (!allowedMenus.has(item.id)) {
-            console.log("item.id ", item.id, "not in allowedMenus");
             return null;
         }
 

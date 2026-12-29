@@ -26,13 +26,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const checkAuth = async () => {
         try {
             const currentUser = await LoginService.checkAuth();
-
-            console.log("Utilisateur récupéré :", currentUser);
-
             setUser(currentUser);
             setIsAuthenticated(currentUser !== null);
         } catch (error) {
-            console.error("Erreur checkAuth :", error);
             setUser(null);
             setIsAuthenticated(false);
         } finally {
@@ -54,8 +50,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
     useEffect(() => {
-        console.log("Authentifié :", isAuthenticated);
-        console.log("Utilisateur :", user);
     }, [isAuthenticated, user]);
 
     return (

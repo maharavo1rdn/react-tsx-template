@@ -79,7 +79,6 @@ export const Sidebar = ({
       await logout();
       navigate("/login", { replace: true });
     } catch (error) {
-      console.error("Erreur lors de la déconnexion :", error);
     } finally {
       setIsLoggingOut(false);
       setShowLogoutDialog(false);
@@ -154,11 +153,9 @@ export const Sidebar = ({
           )}
         </div>
 
-        {/* Navigation Content */}
         <div className="no-scrollbar flex-1 overflow-y-auto px-3 py-3 flex flex-col gap-5">
           <div className="h-px bg-slate-200/80 -mx-3" />
 
-          {/* Menu Sections */}
           {loading ? (
             <SidebarNavSkeleton collapsed={collapsed} />
           ) : (
@@ -228,7 +225,6 @@ export const Sidebar = ({
           </div>
         </div>
 
-        {/* User Profile Footer */}
         <div className="border-t border-slate-200/80 p-3">
           {collapsed ? (
             <div className="flex justify-center">
