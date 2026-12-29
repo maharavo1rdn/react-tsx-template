@@ -1,4 +1,5 @@
-import type { NavigationSection, NavigationItem } from "../types";
+import type { NavigationSection, NavigationItem } from "@/types";
+
 export function filterNavigation(
     sections: NavigationSection[],
     allowedMenus: Set<string>,

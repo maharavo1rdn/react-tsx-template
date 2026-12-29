@@ -1,8 +1,8 @@
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AuthProvider } from "@/features/auth/AuthContext";
-import { RouterProvider, createBrowserRouter } from "react-router-dom";
 import { appRoutes } from "@/routes/appRoutes";
 import { DocumentTitleProvider } from "@/context/DocumentTitleContext";
+import { RouterProvider, createBrowserRouter } from "react-router-dom";
 
 const router = createBrowserRouter(appRoutes);
 
