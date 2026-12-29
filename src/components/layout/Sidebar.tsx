@@ -187,7 +187,6 @@ export const Sidebar = ({
 
           <div className="mt-auto h-px bg-slate-200/80 -mx-3" />
 
-          {/* Bottom Preferences / Dark mode / Themes / Help */}
           <div className="flex flex-col gap-0.5">
             {collapsed ? (
               <>
