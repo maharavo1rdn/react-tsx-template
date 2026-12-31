@@ -58,13 +58,13 @@ export const Sidebar = ({
   onToggleCollapsed,
   username,
 }: SidebarProps) => {
-  const { actions, loading } = usePermissions();
+  const { actions, menuLabels, loading } = usePermissions();
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === "dark";
 
   const visibleSections = useMemo(
-    () => filterNavigation(navigationSections, actions),
-    [actions]
+    () => filterNavigation(navigationSections, actions, menuLabels),
+    [actions, menuLabels]
   );
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -79,7 +79,6 @@ export const Sidebar = ({
       await logout();
       navigate("/login", { replace: true });
     } catch {
-      // Keep the UI signed out even if the logout request cannot reach the server.
     } finally {
       setIsLoggingOut(false);
       setShowLogoutDialog(false);
@@ -115,8 +114,8 @@ export const Sidebar = ({
               aria-label="Déplier la sidebar"
             >
               <img
-                src="/pamf-icon.png"
-                alt=""
+                src={appConfig.logoSrc}
+                alt={appConfig.name}
                 className="w-7 h-7 object-contain"
               />
             </button>
@@ -125,8 +124,8 @@ export const Sidebar = ({
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center">
                   <img
-                    src="/pamf-icon.png"
-                    alt="PAMF"
+                    src={appConfig.logoSrc}
+                    alt={appConfig.name}
                     className="w-8 h-8 object-contain"
                   />
                 </div>

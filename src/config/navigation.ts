@@ -3,7 +3,6 @@ import {
   LifeBuoy,
   ListChecks,
   Settings,
-  ShieldCheck,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -19,6 +18,7 @@ export const navigationSections: NavigationSection[] = [
         label: "Tableau de bord",
         icon: LayoutDashboard,
         path: "/dashboard",
+        permissionId: "DASHBOARD:VIEW",
       },
       {
         id: "customers",
@@ -30,12 +30,14 @@ export const navigationSections: NavigationSection[] = [
             label: "Liste des clients",
             path: "/customers",
             icon: ListChecks,
+            permissionId: "USER:VIEW",
           },
           {
             id: "customer-create",
             label: "Nouveau client",
             path: "/customers/create",
             icon: UserPlus,
+            permissionId: "USER:CREATE",
           },
         ],
       },
@@ -46,17 +48,11 @@ export const navigationSections: NavigationSection[] = [
     label: "Administration",
     items: [
       {
-        id: "security",
-        label: "Sécurité",
-        icon: ShieldCheck,
-        path: "/security",
-        disabled: true,
-      },
-      {
         id: "settings",
         label: "Paramètres",
         icon: Settings,
         path: "/settings",
+        permissionId: "SETTING:VIEW",
       },
     ],
   },

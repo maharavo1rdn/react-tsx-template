@@ -14,6 +14,7 @@ import type { MenuPermission } from "@/types/permission";
 interface PermissionsContextValue {
     menus: Set<string>;
     actions: Set<string>;
+    menuLabels: Map<string, string>;
     loading: boolean;
     hasAction: (code: string) => boolean;
     hasAnyAction: (...codes: string[]) => boolean;
@@ -46,11 +47,12 @@ export const PermissionsProvider = ({ children }: { children: ReactNode }) => {
         };
     }, [isAuthenticated, userId]);
 
-    const { menus, actions } = useMemo(() => {
+    const { menus, actions, menuLabels } = useMemo(() => {
         const list = permissions ?? [];
         const menuSet = new Set(list.map((p) => p.menu));
         const actionSet = new Set(list.flatMap((p) => p.actions.map((a) => `${p.menu}:${a}`)));
-        return { menus: menuSet, actions: actionSet };
+        const labels = new Map(list.flatMap((p) => p.label ? [[p.menu, p.label] as const] : []));
+        return { menus: menuSet, actions: actionSet, menuLabels: labels };
     }, [permissions]);
 
     const hasAction = useCallback((code: string) => actions.has(code), [actions]);
@@ -63,8 +65,8 @@ export const PermissionsProvider = ({ children }: { children: ReactNode }) => {
     const hasMenu = useCallback((code: string) => menus.has(code), [menus]);
 
     const value = useMemo<PermissionsContextValue>(
-        () => ({ menus, actions, loading, hasAction, hasAnyAction, hasMenu }),
-        [menus, actions, loading, hasAction, hasAnyAction, hasMenu]
+        () => ({ menus, actions, menuLabels, loading, hasAction, hasAnyAction, hasMenu }),
+        [menus, actions, menuLabels, loading, hasAction, hasAnyAction, hasMenu]
     );
 
     return (
@@ -74,8 +76,6 @@ export const PermissionsProvider = ({ children }: { children: ReactNode }) => {
     );
 };
 
-// Context hooks are intentionally colocated with their provider.
-// eslint-disable-next-line react-refresh/only-export-components
 export const usePermissions = () => {
     const ctx = useContext(PermissionsContext);
     if (!ctx) throw new Error("usePermissions must be used within PermissionsProvider");
