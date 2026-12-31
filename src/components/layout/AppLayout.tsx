@@ -40,7 +40,7 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
                 mobileOpen={mobileSidebarOpen}
                 onCloseMobile={() => setMobileSidebarOpen(false)}
                 onToggleCollapsed={() => setSidebarCollapsed((current) => !current)}
-                username={user?.username}
+                username={[user?.firstName, user?.lastName].filter(Boolean).join(" ")}
             />
 
             <div

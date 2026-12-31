@@ -1,23 +1,43 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { LockKeyhole } from "lucide-react";
+import { isAxiosError } from "axios";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { useAuth } from "@/features/auth/AuthContext";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { Button } from "@/components/ui/Button";
-import { Checkbox } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { login, isAuthenticated } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
+
+  React.useEffect(() => {
+    if (isAuthenticated) navigate(from || "/dashboard", { replace: true });
+  }, [from, isAuthenticated, navigate]);
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSubmitting(true);
-
-    window.setTimeout(() => {
+    setError(null);
+    try {
+      await login(email.trim(), password);
+      navigate(from || "/dashboard", { replace: true });
+    } catch (cause) {
+      const message = isAxiosError<{ detail?: string }>(cause)
+        ? cause.response?.data?.detail
+        : cause instanceof Error ? cause.message : undefined;
+      setError(message || "Échec de la connexion. Vérifiez vos identifiants et réessayez.");
+    } finally {
       setIsSubmitting(false);
-      navigate("/dashboard");
-    }, 650);
+    }
   };
 
   return (
@@ -62,27 +82,34 @@ export default function Login() {
             <Input
               label="Email"
               type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
               placeholder="agent@gmail.mg"
               autoComplete="email"
               required
             />
             <Input
               label="Mot de passe"
-              type="password"
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
               placeholder="••••••••"
               autoComplete="current-password"
               required
+              rightElement={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                  aria-pressed={showPassword}
+                  className="rounded p-1 text-slate-500 transition-colors hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              }
             />
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-2">
-              <Checkbox label="Se souvenir de moi" />
-              <button
-                type="button"
-                className="text-sm font-medium text-sky-600 hover:text-sky-700 transition-colors"
-              >
-                Mot de passe oublié ?
-              </button>
-            </div>
+            {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
 
             <div className="pt-4 space-y-3">
               <Button

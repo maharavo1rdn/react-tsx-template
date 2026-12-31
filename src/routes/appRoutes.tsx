@@ -4,9 +4,11 @@ import { ProtectedRoute } from "@/routes/ProtectedRoute";
 import { publicRoutes } from "@/routes/publicRoutes";
 import NotFound from "@/shared/errors/NotFound";
 import { PermissionsProvider } from "@/context/PermissionContext";
+import Forbidden from "@/shared/errors/Forbidden";
 
 export const appRoutes: RouteObject[] = [
   ...publicRoutes,
+  { path: "/403", element: <Forbidden /> },
 
   {
     path: "/",

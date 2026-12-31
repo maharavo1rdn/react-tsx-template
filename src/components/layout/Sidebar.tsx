@@ -58,13 +58,13 @@ export const Sidebar = ({
   onToggleCollapsed,
   username,
 }: SidebarProps) => {
-  const { menus, actions, loading } = usePermissions();
+  const { actions, loading } = usePermissions();
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === "dark";
 
   const visibleSections = useMemo(
-    () => filterNavigation(navigationSections, menus, actions),
-    [menus, actions]
+    () => filterNavigation(navigationSections, actions),
+    [actions]
   );
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -78,7 +78,8 @@ export const Sidebar = ({
       setIsLoggingOut(true);
       await logout();
       navigate("/login", { replace: true });
-    } catch (error) {
+    } catch {
+      // Keep the UI signed out even if the logout request cannot reach the server.
     } finally {
       setIsLoggingOut(false);
       setShowLogoutDialog(false);

@@ -12,7 +12,7 @@
       "@lib/*": ["./src/lib/*"],
       "@features/*": ["./src/features/*"],
       "@routes/*": ["./src/routes/*"],
-      "@services/*": ["./src/services/*"],
+      "@services/*": ["./src/service/*"],
       "@types/*": ["./src/types/*"],
       "@context/*": ["./src/context/*"],
     },

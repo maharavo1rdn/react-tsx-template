@@ -1,80 +1,63 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import authService from "@/service/authService";
+import { refreshSession, setAccessToken, setSessionExpiredHandler } from "@/api/axiosInstance";
+import type { CurrentUser } from "@/types/auth";
 
-import LoginService, { type User } from "@/services/authService";
-import {
-    createContext,
-    useContext,
-    useEffect,
-    useState,
-    type ReactNode,
-} from "react";
-
-interface AuthContextType {
+interface AuthContextValue {
+    user: CurrentUser | null;
     isAuthenticated: boolean;
     isLoading: boolean;
-    checkAuth: () => Promise<void>;
+    login: (email: string, password: string) => Promise<void>;
     logout: () => Promise<void>;
-    user: User | null;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
+    const [user, setUser] = useState<CurrentUser | null>(null);
     const [isLoading, setIsLoading] = useState(true);
-    const [user, setUser] = useState<User | null>(null);
-
-    const checkAuth = async () => {
-        try {
-            const currentUser = await LoginService.checkAuth();
-            setUser(currentUser);
-            setIsAuthenticated(currentUser !== null);
-        } catch (error) {
-            setUser(null);
-            setIsAuthenticated(false);
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    const logout = async () => {
-        try {
-            await LoginService.logout();
-        } finally {
-            setIsAuthenticated(false);
-            setUser(null);
-        }
-    };
 
     useEffect(() => {
-        void checkAuth();
+        setSessionExpiredHandler(() => setUser(null));
+
+        refreshSession()
+            .then(() => authService.checkAuth())
+            .then(setUser)
+            .catch(() => setUser(null))
+            .finally(() => setIsLoading(false));
     }, []);
 
-    useEffect(() => {
-    }, [isAuthenticated, user]);
+    const login = useCallback(async (email: string, password: string) => {
+        try {
+            await authService.login({ email, password });
+            setUser(await authService.checkAuth());
+        } catch (error) {
+            setAccessToken(null);
+            setUser(null);
+            throw error;
+        }
+    }, []);
 
-    return (
-        <AuthContext.Provider
-            value={{
-                isAuthenticated,
-                isLoading,
-                checkAuth,
-                logout,
-                user,
-            }}
-        >
-            {children}
-        </AuthContext.Provider>
+    const logout = useCallback(async () => {
+        try {
+            await authService.logout();
+        } finally {
+            setUser(null);
+        }
+    }, []);
+
+    const value = useMemo<AuthContextValue>(
+        () => ({ user, isAuthenticated: user !== null, isLoading, login, logout }),
+        [user, isLoading, login, logout]
     );
-}
 
-export function useAuth() {
-    const context = useContext(AuthContext);
+    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+};
 
-    if (!context) {
-        throw new Error(
-            "useAuth doit être utilisé à l'intérieur d'un <AuthProvider>"
-        );
-    }
-
-    return context;
-}
+// Context hooks are intentionally colocated with their provider.
+// eslint-disable-next-line react-refresh/only-export-components
+export const useAuth = () => {
+    const ctx = useContext(AuthContext);
+    if (!ctx) throw new Error("useAuth must be used within AuthProvider");
+    return ctx;
+};

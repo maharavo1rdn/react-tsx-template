@@ -7,7 +7,8 @@ import {
     useState,
     type ReactNode,
 } from "react";
-import { api } from "@/api/axiosInstance";
+import { getPermissions } from "@/service/userService";
+import { useAuth } from "@/features/auth/AuthContext";
 import type { MenuPermission } from "@/types/permission";
 
 interface PermissionsContextValue {
@@ -22,40 +23,33 @@ interface PermissionsContextValue {
 const PermissionsContext = createContext<PermissionsContextValue | null>(null);
 
 export const PermissionsProvider = ({ children }: { children: ReactNode }) => {
-    const [permissions, setPermissions] = useState<MenuPermission[]>([]);
-    const [loading, setLoading] = useState(true);
+    const { isAuthenticated, user } = useAuth();
+    const userId = user?.id;
+    const [loaded, setLoaded] = useState<{ userId: number; permissions: MenuPermission[] } | null>(null);
+    const permissions = loaded?.userId === userId ? loaded?.permissions ?? null : null;
+    const loading = isAuthenticated && permissions === null;
 
     useEffect(() => {
+        if (!isAuthenticated || userId === undefined) return;
         let cancelled = false;
 
-        setLoading(true);
-
-        api.get<MenuPermission[]>("/menus/user/me")
-            .then((res) => {
-                if (!cancelled) {
-                    setPermissions(res.data ?? []);
-                }
+        getPermissions()
+            .then((data) => {
+                if (!cancelled) setLoaded({ userId, permissions: data });
             })
-            .catch((error) => {
-                if (!cancelled) {
-                    console.error("Erreur lors du chargement des permissions :", error);
-                    setPermissions([]);
-                }
-            })
-            .finally(() => {
-                if (!cancelled) {
-                    setLoading(false);
-                }
+            .catch(() => {
+                if (!cancelled) setLoaded({ userId, permissions: [] });
             });
 
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [isAuthenticated, userId]);
 
     const { menus, actions } = useMemo(() => {
-        const menuSet = new Set(permissions.map((p) => p.menu));
-        const actionSet = new Set(permissions.flatMap((p) => p.actions));
+        const list = permissions ?? [];
+        const menuSet = new Set(list.map((p) => p.menu));
+        const actionSet = new Set(list.flatMap((p) => p.actions.map((a) => `${p.menu}:${a}`)));
         return { menus: menuSet, actions: actionSet };
     }, [permissions]);
 
@@ -80,6 +74,8 @@ export const PermissionsProvider = ({ children }: { children: ReactNode }) => {
     );
 };
 
+// Context hooks are intentionally colocated with their provider.
+// eslint-disable-next-line react-refresh/only-export-components
 export const usePermissions = () => {
     const ctx = useContext(PermissionsContext);
     if (!ctx) throw new Error("usePermissions must be used within PermissionsProvider");

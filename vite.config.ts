@@ -13,7 +13,7 @@ export default defineConfig({
       '@lib': fileURLToPath(new URL('./src/lib', import.meta.url)),
       '@features': fileURLToPath(new URL('./src/features', import.meta.url)),
       '@routes': fileURLToPath(new URL('./src/routes', import.meta.url)),
-      '@services': fileURLToPath(new URL('./src/services', import.meta.url)),
+      '@service': fileURLToPath(new URL('./src/service', import.meta.url)),
       '@types': fileURLToPath(new URL('./src/types', import.meta.url)),
       '@context': fileURLToPath(new URL('./src/context', import.meta.url)),
     },
