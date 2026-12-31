@@ -27,8 +27,6 @@ function filterItem(
         return children.length > 0 ? { ...item, children } : null;
     }
 
-    // Navigation is permission driven: an item without an explicit backend
-    // permission must stay hidden instead of becoming visible by default.
     if (!item.permissionId || !allowedActions.has(item.permissionId)) return null;
 
     const menuCode = item.permissionId.split(":", 1)[0] ?? "";
